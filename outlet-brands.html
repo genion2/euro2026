@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아울렛 브랜드 고르기</title><style>
+body{margin:0;font-family:-apple-system,"Noto Sans KR",sans-serif;background:#f4f6fb;color:#1d2433}
+header{background:linear-gradient(135deg,#2b5cd6,#5b8def);color:#fff;padding:18px 16px 14px}
+h1{font-size:20px;margin:0 0 4px}header p{font-size:12px;margin:0;opacity:.9;line-height:1.5}
+.bar{position:sticky;top:0;background:#fff;padding:10px 12px;box-shadow:0 1px 4px #0001;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar input{flex:1;min-width:140px;padding:9px 10px;border:1px solid #ccd3e0;border-radius:10px;font-size:15px}
+.cnt{font-size:12px;color:#555}
+.chip{border:1px solid #ccd3e0;background:#fff;border-radius:16px;padding:5px 10px;font-size:12px}
+.chip.on{background:#2b5cd6;color:#fff;border-color:#2b5cd6}
+h2{font-size:15px;margin:18px 14px 6px;color:#2b5cd6}
+.row{display:flex;align-items:center;justify-content:space-between;background:#fff;margin:6px 10px;padding:10px 12px;border-radius:12px;box-shadow:0 1px 2px #0001}
+.nm b{display:block;font-size:15px}.nm span{font-size:12px;color:#777}
+.seg{display:flex;gap:4px;flex-shrink:0}
+.seg button{border:1px solid #ccd3e0;background:#fff;border-radius:8px;padding:7px 9px;font-size:13px;color:#555}
+.seg .m.on{background:#e5484d;color:#fff;border-color:#e5484d}
+.seg .q.on{background:#f5a524;color:#fff;border-color:#f5a524}
+.seg .x.on{background:#8a94a6;color:#fff;border-color:#8a94a6}
+.foot{position:sticky;bottom:0;background:#fff;padding:10px 12px;box-shadow:0 -1px 4px #0001;display:flex;gap:8px}
+.foot button{flex:1;padding:12px;border:0;border-radius:12px;font-size:15px;background:#2b5cd6;color:#fff}
+.foot button.sec{background:#e8edf8;color:#2b5cd6}
+#out{display:none;margin:10px;padding:12px;background:#fff;border-radius:12px;white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<header><h1>아울렛 브랜드 고르기</h1><p>로마·피렌체·베네치아·빈 근처 아울렛 4곳에 있는 브랜드 모음이에요 (2026년 11월 말 기준).<br>보고 싶은 브랜드를 <b>필수 / 궁금 / 안봄</b>으로 골라 주세요. 다 고르면 아래 <b>결과 복사</b>를 눌러 진현에게 보내 주세요. 고른 건 이 폰에 자동 저장돼요.</p></header>
+<div class="bar"><input id="q" placeholder="브랜드 검색 (한글/영문)"><span class="cnt" id="cnt"></span>
+<div style="display:flex;gap:6px;width:100%;overflow-x:auto" id="flt"></div></div>
+<div id="list"></div><div id="out"></div>
+<div class="foot"><button class="sec" id="reset">처음부터</button><button id="copy">결과 복사</button></div>
+<script>
+const D=[["7 for all mankind", "", "패션(컨템포러리·캐주얼)"], ["Adidas", "아디다스", "스포츠"], ["Aigner", "아이그너", "가방"], ["Alberta Ferretti", "알베르타 페레티", "명품"], ["Alcott", "", "패션(컨템포러리·캐주얼)"], ["Alexander McQueen", "알렉산더 맥퀸", "명품"], ["Amina Rubinacci", "", "패션(컨템포러리·캐주얼)"], ["Antony Morato", "", "패션(컨템포러리·캐주얼)"], ["Aquazzura", "아쿠아주라", "명품"], ["Arc'teryx", "아크테릭스", "패딩·아우터"], ["Armani Exchange", "", "패션(컨템포러리·캐주얼)"], ["ASICS", "아식스", "스포츠"], ["Aspesi", "아스페시", "패딩·아우터"], ["Baldinini", "", "신발"], ["Balenciaga", "발렌시아가", "명품"], ["Balmain", "발망", "명품"], ["Birkenstock", "버켄스탁", "신발"], ["Blumarine", "블루마린", "명품"], ["Bogner", "보그너", "패딩·아우터"], ["Bomboogie", "봄부기", "패딩·아우터"], ["Borbonese", "보르보네제", "가방"], ["Borsalino", "", "패션(컨템포러리·캐주얼)"], ["Bottega Veneta", "보테가 베네타", "명품"], ["Burberry", "버버리", "명품"], ["C.P. Company", "", "패션(컨템포러리·캐주얼)"], ["Calvin Klein", "캘빈클라인", "패션(컨템포러리·캐주얼)"], ["Calzedonia", "칼제도니아", "패션(컨템포러리·캐주얼)"], ["Casadei", "카사데이", "명품"], ["Celine", "셀린느", "명품"], ["Chiara Boni", "", "패션(컨템포러리·캐주얼)"], ["Chloé", "끌로에", "명품"], ["Church's", "처치스", "명품"], ["CMP", "CMP", "패딩·아우터"], ["Coach", "코치", "가방"], ["Coccinelle", "코치넬리", "가방"], ["Colmar", "콜마", "패딩·아우터"], ["Columbia", "컬럼비아", "패딩·아우터"], ["Converse", "컨버스", "신발"], ["Crocs", "크록스", "신발"], ["Desigual", "데시구알", "패션(컨템포러리·캐주얼)"], ["Diesel", "디젤", "패션(컨템포러리·캐주얼)"], ["Dolce & Gabbana", "돌체앤가바나", "명품"], ["Dondup", "", "패션(컨템포러리·캐주얼)"], ["Dr. Martens", "닥터마틴", "신발"], ["Dsquared2", "디스퀘어드2", "명품"], ["Ecco", "에코", "신발"], ["Elena Mirò", "", "패션(컨템포러리·캐주얼)"], ["Elisabetta Franchi", "엘리자베타 프란키", "패션(컨템포러리·캐주얼)"], ["Emporio Armani", "엠포리오 아르마니", "명품"], ["Erika Cavallini", "", "패션(컨템포러리·캐주얼)"], ["Ermanno Scervino", "에르마노 셰르비노", "명품"], ["Etro", "에트로", "명품"], ["Fabiana Filippi", "파비아나 필리피", "명품"], ["Falke", "팔케", "패션(컨템포러리·캐주얼)"], ["Fay", "페이", "패딩·아우터"], ["Fendi", "펜디", "명품"], ["Fratelli Rossetti", "", "신발"], ["Frette", "프레떼", "잡화·뷰티·기타"], ["Furla", "훌라", "가방"], ["G-Star Raw", "", "패션(컨템포러리·캐주얼)"], ["Gaelle Paris", "", "패션(컨템포러리·캐주얼)"], ["Gant", "간트", "패션(컨템포러리·캐주얼)"], ["GCDS", "", "명품"], ["Geox", "제옥스", "신발"], ["Gianvito Rossi", "지안비토 로시", "명품"], ["Giorgio Armani", "조르지오 아르마니", "명품"], ["Givenchy", "지방시", "명품"], ["Gucci", "구찌", "명품"], ["Guess", "게스", "패션(컨템포러리·캐주얼)"], ["Harmont & Blaine", "", "패션(컨템포러리·캐주얼)"], ["Herno", "에르노", "패딩·아우터"], ["Hogan", "호간", "명품"], ["HOKA", "호카", "스포츠"], ["Hugo Boss", "휴고보스", "패션(컨템포러리·캐주얼)"], ["Hunkemöller", "훈케묄러", "패션(컨템포러리·캐주얼)"], ["Iceberg", "", "패션(컨템포러리·캐주얼)"], ["Intimissimi", "인티미시미", "패션(컨템포러리·캐주얼)"], ["Isabel Marant", "이자벨 마랑", "명품"], ["Jack Wolfskin", "잭울프스킨", "패딩·아우터"], ["Jil Sander", "질샌더", "명품"], ["Jimmy Choo", "지미추", "명품"], ["Jo Malone", "조말론", "잡화·뷰티·기타"], ["Joop!", "", "패션(컨템포러리·캐주얼)"], ["K-Way", "케이웨이", "패딩·아우터"], ["Karl Lagerfeld", "칼 라거펠트", "패션(컨템포러리·캐주얼)"], ["Kate Spade New York", "케이트 스페이드", "가방"], ["Kenzo", "겐조", "명품"], ["L'Occitane", "록시땅", "잡화·뷰티·기타"], ["Lacoste", "라코스테", "패션(컨템포러리·캐주얼)"], ["Le Creuset", "르크루제", "잡화·뷰티·기타"], ["Le Silla", "레 실라", "명품"], ["Levi's", "리바이스", "패션(컨템포러리·캐주얼)"], ["Lindt", "린트", "잡화·뷰티·기타"], ["Liu Jo", "리우조", "패션(컨템포러리·캐주얼)"], ["Liviana Conti", "", "패션(컨템포러리·캐주얼)"], ["Longchamp", "롱샴", "가방"], ["Loro Piana", "로로피아나", "명품"], ["Luisa Spagnoli", "루이사 스파뇰리", "패션(컨템포러리·캐주얼)"], ["Lululemon", "룰루레몬", "스포츠"], ["Maison Margiela", "메종 마르지엘라", "명품"], ["Maje", "마쥬", "패션(컨템포러리·캐주얼)"], ["Mammut", "마무트", "패딩·아우터"], ["Manner", "마너(웨하스)", "잡화·뷰티·기타"], ["Marc Cain", "마크 케인", "패션(컨템포러리·캐주얼)"], ["Marc O'Polo", "", "패션(컨템포러리·캐주얼)"], ["Marina Militare", "", "패션(컨템포러리·캐주얼)"], ["Marni", "마르니", "명품"], ["Michael Kors", "마이클 코어스", "가방"], ["Missoni", "미쏘니", "명품"], ["Miu Miu", "미우미우", "명품"], ["Moncler", "몽클레르", "패딩·아우터"], ["Montblanc", "몽블랑", "명품"], ["MooRER", "무레르", "패딩·아우터"], ["Moschino", "모스키노", "명품"], ["Motivi", "", "패션(컨템포러리·캐주얼)"], ["Mulberry", "멀버리", "명품"], ["Napapijri", "나파피리", "패딩·아우터"], ["New Balance", "뉴발란스", "스포츠"], ["Nike", "나이키", "스포츠"], ["North Sails", "", "패션(컨템포러리·캐주얼)"], ["Off-White", "오프화이트", "명품"], ["ONLY", "", "패션(컨템포러리·캐주얼)"], ["Pandora", "판도라", "잡화·뷰티·기타"], ["Patrizia Pepe", "파트리치아 페페", "패션(컨템포러리·캐주얼)"], ["Paul & Shark", "폴앤샤크", "패딩·아우터"], ["Paul Smith", "폴스미스", "패션(컨템포러리·캐주얼)"], ["Peak Performance", "피크퍼포먼스", "패딩·아우터"], ["Pepe Jeans", "", "패션(컨템포러리·캐주얼)"], ["Peserico", "페세리코", "명품"], ["Peuterey", "퓨테리", "패딩·아우터"], ["Philipp Plein", "필립플레인", "명품"], ["Pinko", "핀코", "패션(컨템포러리·캐주얼)"], ["Piquadro", "", "가방"], ["Pollini", "", "가방"], ["Polo Ralph Lauren", "폴로 랄프로렌", "패션(컨템포러리·캐주얼)"], ["Prada", "프라다", "명품"], ["Puma", "푸마", "스포츠"], ["RefrigiWear", "레프리지웨어", "패딩·아우터"], ["Replay", "", "패션(컨템포러리·캐주얼)"], ["Rituals", "리추얼스", "잡화·뷰티·기타"], ["Roberto Cavalli", "로베르토 카발리", "명품"], ["Roger Vivier", "로저비비에", "명품"], ["Rossignol", "로시뇰", "패딩·아우터"], ["Roy Rogers", "", "패션(컨템포러리·캐주얼)"], ["Saint Laurent", "생로랑", "명품"], ["Salomon", "살로몬", "패딩·아우터"], ["Salvatore Ferragamo", "페라가모", "명품"], ["Samsonite", "쌤소나이트", "가방"], ["Sandro", "산드로", "패션(컨템포러리·캐주얼)"], ["Sandro Ferrone", "", "패션(컨템포러리·캐주얼)"], ["Save The Duck", "세이브더덕", "패딩·아우터"], ["Sergio Rossi", "세르지오 로시", "명품"], ["Seventy", "", "패션(컨템포러리·캐주얼)"], ["Skechers", "스케쳐스", "신발"], ["Slowear", "슬로웨어", "패션(컨템포러리·캐주얼)"], ["Sportalm", "", "패딩·아우터"], ["Spyder", "스파이더", "패딩·아우터"], ["Stone Island", "스톤아일랜드", "명품"], ["Swarovski", "스와로브스키", "잡화·뷰티·기타"], ["The Bridge", "", "가방"], ["The North Face", "노스페이스", "패딩·아우터"], ["Timberland", "팀버랜드", "신발"], ["Tod's", "토즈", "명품"], ["Tom Ford", "톰포드", "명품"], ["Tommy Hilfiger", "타미힐피거", "패션(컨템포러리·캐주얼)"], ["Tory Burch", "토리버치", "명품"], ["Trussardi", "", "패션(컨템포러리·캐주얼)"], ["Tumi", "투미", "가방"], ["Twinset", "트윈셋", "패션(컨템포러리·캐주얼)"], ["UGG", "어그", "신발"], ["Under Armour", "언더아머", "스포츠"], ["Valentino", "발렌티노", "명품"], ["Vans", "반스", "신발"], ["Versace", "베르사체", "명품"], ["Victoria's Secret", "빅토리아 시크릿", "패션(컨템포러리·캐주얼)"], ["Wellensteyn", "벨렌슈타인", "패딩·아우터"], ["Woolrich", "울리치", "패딩·아우터"], ["Yamamay", "", "패션(컨템포러리·캐주얼)"]];const K='outlet-brand-picks-v1';
+let P=JSON.parse(localStorage.getItem(K)||'{}');
+const h=location.hash.slice(1);if(h.startsWith('p=')){try{P=JSON.parse(decodeURIComponent(h.slice(2)));save()}catch(e){}}
+const CATS=['명품','패딩·아우터','패션(컨템포러리·캐주얼)','가방','신발','스포츠','잡화·뷰티·기타'];
+let F='전체';
+function save(){localStorage.setItem(K,JSON.stringify(P))}
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();let html='';
+ for(const c of CATS){const rs=D.filter(r=>r[2]==c&&(!q||r[0].toLowerCase().includes(q)||r[1].includes(q))&&(F=='전체'||(F=='미선택'?!P[r[0]]:F==c)));
+  if(!rs.length)continue;html+='<h2>'+c+' ('+rs.length+')</h2>';
+  for(const r of rs){const v=P[r[0]]||'';html+='<div class="row"><div class="nm"><b>'+r[0]+'</b><span>'+(r[1]||'')+'</span></div><div class="seg" data-b="'+r[0].replace(/"/g,'&quot;')+'">'+
+  '<button class="m'+(v=='m'?' on':'')+'" data-v="m">필수</button><button class="q'+(v=='q'?' on':'')+'" data-v="q">궁금</button><button class="x'+(v=='x'?' on':'')+'" data-v="x">안봄</button></div></div>'}}
+ document.getElementById('list').innerHTML=html||'<p style="padding:20px">해당 브랜드가 없어요.</p>';
+ const n=Object.values(P);document.getElementById('cnt').textContent='필수 '+n.filter(x=>x=='m').length+' · 궁금 '+n.filter(x=>x=='q').length+' · 안봄 '+n.filter(x=>x=='x').length;
+ document.getElementById('flt').innerHTML=['전체','미선택',...CATS].map(c=>'<button class="chip'+(c==F?' on':'')+'">'+c+'</button>').join('')}
+document.getElementById('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.parentNode.dataset.b,v=b.dataset.v;if(P[n]==v)delete P[n];else P[n]=v;save();render()};
+document.getElementById('flt').onclick=e=>{if(e.target.tagName=='BUTTON'){F=e.target.textContent;render()}};
+document.getElementById('q').oninput=render;
+document.getElementById('reset').onclick=()=>{if(confirm('고른 걸 모두 지울까요?')){P={};save();render()}};
+document.getElementById('copy').onclick=async()=>{const g=v=>Object.keys(P).filter(k=>P[k]==v).join(', ')||'없음';
+ const link=location.href.split('#')[0]+'#p='+encodeURIComponent(JSON.stringify(P));
+ const t='[아울렛 브랜드 고르기 결과]\n필수: '+g('m')+'\n궁금: '+g('q')+'\n안봄: '+g('x')+'\n\n'+link;
+ const o=document.getElementById('out');o.style.display='block';o.textContent=t;
+ try{await navigator.clipboard.writeText(t);alert('복사했어요. 카톡이나 Hark에 붙여넣어 주세요.')}catch(e){alert('아래 글을 길게 눌러 복사해 주세요.')}};
+render();
+</script></body></html>

@@ -51,15 +51,19 @@ document.getElementById('copy').onclick=async()=>{const g=v=>Object.keys(P).filt
  const o=document.getElementById('out');o.style.display='block';o.textContent=t;
  try{await navigator.clipboard.writeText(t);alert('복사했어요. 카톡이나 Hark에 붙여넣어 주세요.')}catch(e){alert('아래 글을 길게 눌러 복사해 주세요.')}};
 
-const U="https://script.google.com/macros/s/AKfycbyL5ZMFKZ7QEG-ngSALQUBKuY8CxLtGeUlcW2F2ycEqW_zYmd2e2ydwA2SoGeMpCKeXPg/exec";
+const EU={"s": "LLaNyFmKKXEKSqg+O3Le9g==", "i": "H0sv52IdKj/I2EgH", "c": "u17zo6GlkNCmdT6IHNnlRUxD13nLf/UUKemIwezr29FpTsb7Pp5pewDWHe0Fs7YWoPSC4jZeifRcVV/Q7GR+ubxpvVkPa6f5pU4x+Dl3Ox7Vu+OA/LjwM7jk6XTHCUH4kCLU1X3rk4IByEhiMa/0pOaS+LuzV95RaNfKHgcbBiPvqg=="};
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function url(c){const e=new TextEncoder(),bk=await crypto.subtle.importKey("raw",e.encode(c),"PBKDF2",false,["deriveKey"]);const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(EU.s),iterations:150000,hash:"SHA-256"},bk,{name:"AES-GCM",length:256},false,["decrypt"]);return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(EU.i)},k,b64(EU.c)))}
+let U=null;
 function code(){let c=null;try{c=localStorage.getItem("xmas_code")}catch(e){}if(!c){const m=document.cookie.match(/xmas_code=([^;]+)/);if(m)c=m[1]}if(!c){c=(prompt("여행 앱 접속 코드를 입력해 주세요")||"").trim();if(c)try{localStorage.setItem("xmas_code",c)}catch(e){}}return c}
 function me(){try{return(JSON.parse(localStorage.getItem("euXmasBudget_v1")||"{}").me)||"서현"}catch(e){return"서현"}}
 async function post(k,ch){const r=await fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:k,ch:ch,res:[]})});return r.json()}
 document.getElementById('send').onclick=async e=>{const b=e.target,k=code();if(!k)return;b.disabled=true;b.textContent='전송 중…';
- try{let j=await post(k,[]);if(!j.ok)throw 0;const r=(j.recs||[]).find(x=>x.id=='pick-outlet-brands');
+ try{try{U=await url(k)}catch(z){try{localStorage.removeItem('xmas_code')}catch(q){}alert('접속 코드가 맞지 않아요. 다시 눌러서 입력해 주세요.');b.disabled=false;b.textContent='결과 전송';return}
+  let j=await post(k,[]);if(!j.ok)throw 0;const r=(j.recs||[]).find(x=>x.id=='pick-outlet-brands');
   j=await post(k,[{id:'pick-outlet-brands',cat:'고르기',item:'아울렛 브랜드 선택',state:JSON.stringify(P),upd:Date.now(),by:me(),rev:r?r.rev:0}]);if(!j.ok)throw 0;
   alert('보냈어요! 진현이랑 Hark가 바로 볼 수 있어요.');b.textContent='전송 완료 ✓'}
- catch(x){alert('전송이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (코드가 틀렸을 수도 있어요)')b.textContent='결과 전송'}
+ catch(x){alert('전송이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (코드가 틀렸을 수도 있어요)');b.textContent='결과 전송'}
  b.disabled=false};
 document.getElementById('list').addEventListener('click',()=>{const b=document.getElementById('send');if(b.textContent.includes('완료'))b.textContent='결과 전송'});
 render();
